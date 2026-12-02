@@ -7,147 +7,213 @@
 
 import UIKit
 
-class OneNoteView: UIViewController {
-   
-    var tasks: Tasks?
-    private var coreManager = CoreManager.shared
-    var selectedNoteIndex: Int?
-    lazy var titleNote: UITextField = {
+protocol OneNoteViewProtocol: AnyObject {
+    func configurate()
+}
+
+
+final class OneNoteView: UIViewController,OneNoteViewProtocol {
+    
+    var presenter: OneNotePresenterProtocol!
+    
+    private lazy var scrollView: UIScrollView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.placeholder = "Название"
-        $0.font = .systemFont(ofSize: 20, weight: .black)
-        $0.tintColor = .lightGray
-        let indent: UIView = UIView(frame: CGRect(x: 0, y: 0, width: 20, height: 0))
-        $0.leftView = indent
-        $0.leftViewMode = .always
-        $0.rightView = indent
-        $0.rightViewMode = .always
-        $0.backgroundColor = .colorBackground
-        $0.layer.cornerRadius = 15
-        $0.layer.shadowColor = UIColor.black.cgColor
-        $0.layer.shadowOffset = CGSize(width: 15, height: 15)
-        $0.layer.shadowOpacity = 0.5
-        $0.layer.shadowRadius = 7
+        $0.showsVerticalScrollIndicator = false
+        $0.alwaysBounceVertical = true
         return $0
-    }(UITextField())
-    lazy var detailsNote: UITextView = {
+    }(UIScrollView())
+    
+    private lazy var contentView: UIView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.textContainerInset = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
-        $0.tintColor = .lightGray
+        return $0
+    }(UIView())
+    
+    private lazy var titleNote: UILabel = {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.numberOfLines = 0
+        $0.textColor = .black
+        $0.adjustsFontForContentSizeCategory = true
+        $0.font = .preferredFont(forTextStyle: .title2)
+        return $0
+    }(UILabel())
+    
+    
+    private lazy var categoryLabel: PaddingLabel = {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.font = .systemFont(ofSize: 12, weight: .medium)
+        $0.textAlignment = .center
+        $0.numberOfLines = 1
+        $0.clipsToBounds = true
+        $0.layer.cornerRadius = 12
+        return $0
+    }(PaddingLabel())
+    
+    private lazy var priorityLabel: PaddingLabel = {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.font = .systemFont(ofSize: 12, weight: .medium)
+        $0.numberOfLines = 1
+        $0.textAlignment = .center
+        $0.clipsToBounds = true
+        $0.layer.cornerRadius = 12
+        return $0
+    }(PaddingLabel())
+    
+    private lazy var dateLabel: UILabel = {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.numberOfLines = 1
+        $0.textColor = .colorDescriptionLabel
+        $0.textAlignment = .center
+        $0.font = .systemFont(ofSize: 12, weight: .medium)
+        return $0
+    }(UILabel())
+    
+    private lazy var descriptionNoteStack: UIStackView = {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.distribution = .fill
+        $0.axis = .horizontal
+        $0.spacing = 20
+        $0.alignment = .center
+        return $0
+    }(UIStackView())
+    
+    private lazy var descriptionCard: UIView = {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.backgroundColor = .white
         $0.layer.masksToBounds = false
-        $0.backgroundColor = .systemGray6
-        $0.layer.cornerRadius = 15
-        $0.font = .systemFont(ofSize: 18, weight: .medium)
+        $0.layer.cornerRadius = 20
         $0.layer.shadowColor = UIColor.black.cgColor
-        $0.layer.shadowOffset = CGSize(width: 15, height: 15)
-        $0.layer.shadowOpacity = 0.5
-        $0.layer.shadowRadius = 7
+        $0.layer.shadowOffset = CGSize(width: 0, height: 2)
+        $0.layer.shadowOpacity = 0.12
+        $0.layer.shadowRadius = 8
         return $0
-    }(UITextView())
-   private lazy var updateButton: UIButton = {
+    }(UIView())
+    
+    private lazy var detailsNote: UILabel = {
         $0.translatesAutoresizingMaskIntoConstraints = false
-       $0.backgroundColor = .red
-        $0.setTitle("Обновить заметку", for: .normal)
+        $0.textColor = .secondaryLabel
+        $0.font = .systemFont(ofSize: 16, weight: .regular)
+        $0.numberOfLines = 0
+        $0.adjustsFontForContentSizeCategory = true
+        
+        return $0
+    }(UILabel())
+    private lazy var updateButton: UIButton = {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.backgroundColor = .colorButton
+        let appConfig = UIImage.SymbolConfiguration(pointSize: 14, weight: .medium)
+        $0.setImage(UIImage(systemName: "checkmark.circle.fill",withConfiguration: appConfig), for: .normal)
         $0.tintColor = .white
         $0.layer.cornerRadius = 15
+        $0.layer.masksToBounds = false
         $0.layer.shadowColor = UIColor.black.cgColor
-        $0.layer.shadowOffset = CGSize(width: 15, height: 15)
-        $0.layer.shadowRadius = 7
-        $0.layer.shadowOpacity = 0.5
+        $0.layer.shadowOffset = CGSize(width: 0, height: 2)
+        $0.layer.shadowOpacity = 0.12
+        $0.addTarget(self, action: #selector(markCompletedNote), for: .touchUpInside)
+        $0.layer.shadowRadius = 8
         return $0
-    }(UIButton(primaryAction: updateAction))
+    }(UIButton())
     
-    private lazy var updateAction: UIAction = UIAction { [weak self] _ in
-        guard let self = self else { return }
-        showAlert()
+    @objc func markCompletedNote() {
+        print("button tapped")
+        presenter.markCompletedTapped()
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        presenter.updateNotes()
     }
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = .colorBackgroundView
         setupElements()
+        navigationItem.largeTitleDisplayMode = .never
+        let editingButton = UIBarButtonItem(title: "Изменить", style: .plain, target: self, action: #selector(updateNote))
+        editingButton.tintColor = .colorButton
+        navigationItem.rightBarButtonItem = editingButton
+    }
+    
+    @objc func updateNote() {
+        presenter.editNoteTapped()
     }
     
     private func setupElements() {
-        view.backgroundColor = .white
-        view.addSubViews(titleNote,detailsNote,updateButton)
-        title = titleNote.text
-        navigationController?.navigationBar.prefersLargeTitles = true
+        view.addSubview(scrollView)
+        view.addSubview(updateButton)
+        scrollView.addSubview(contentView)
+        contentView.addSubViews(titleNote,descriptionNoteStack,descriptionCard)
+        descriptionNoteStack.addArrangesViews(categoryLabel,priorityLabel,dateLabel)
+        descriptionCard.addSubview(detailsNote)
         setupConstraints()
+        configurate()
     }
+    
+    
+    
+    func configurate() {
+        guard let note = presenter.currentNotes else { return }
+        let priority = NotePriority.from(note.priority)
+        let category = note.tasks?.name ?? ""
+        titleNote.text = note.name
+        detailsNote.text = note.details
+        categoryLabel.text = category
+        categoryLabel.textColor = CategoryTask.colorIcon(for: category)
+        categoryLabel.backgroundColor = CategoryTask.color(for: category)
+        priorityLabel.textColor = priority.color
+        priorityLabel.text = priority.title
+        
+        if note.execution {
+            updateButton.setTitle(" Отменить выполнение", for: .normal)
+        } else {
+            updateButton.setTitle(" Отметить выполненной", for: .normal)
+        }
 
+        if let due = note.dueDate {
+            dateLabel.text = due.formatForNoteCell()
+        } else {
+            dateLabel.text = "Без срока"
+        }
+    }
+    
     private func setupConstraints() {
         NSLayoutConstraint.activate([
             
-            titleNote.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
-            titleNote.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 40),
-            titleNote.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -40),
-            titleNote.heightAnchor.constraint(equalToConstant: 40),
+            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             
-            detailsNote.topAnchor.constraint(equalTo: titleNote.bottomAnchor, constant: 40),
-            detailsNote.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 40),
-            detailsNote.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -40),
-            detailsNote.heightAnchor.constraint(equalToConstant: 250),
+            contentView.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            contentView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+            contentView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
+            contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
             
-            updateButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -80),
-            updateButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 40),
-            updateButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -40),
-            updateButton.heightAnchor.constraint(equalToConstant: 60),
-            
-            
-            ])
-    }
-    
-    private func showAlert() {
-        let alert = UIAlertController(title: "Предупреждение", message: "Вы действительно хотите обновить заметку?", preferredStyle: .alert)
-       
-        let SuccessAction = UIAlertAction(title: "Da", style: .default) { (action) in
-            print("пользователь выбрал *Да*")
-            self.redactingTitleNote()
-            self.redactingdetailsNote()
-            self.navigationController?.popViewController(animated: true)
-        }
-          
-                let cancelAction = UIAlertAction(title: "Net", style: .cancel) { (action) in
-                    print("пользователь выбрал *Нет*")
-                    self.answerPersonFalse()
-           
-                    self.navigationController?.popViewController(animated: true)
-                }
-            alert.addAction(SuccessAction)
-            alert.addAction(cancelAction)
-            present(alert, animated: true)
-           
-        }
-       
-    private func redactingTitleNote() {
-        if let note = tasks?.notes?.allObjects as? [Note], let index = selectedNoteIndex {
-            guard index < note.count else { return }
-            let noteToEdit = note[index]
-            guard let title = titleNote.text,  title != noteToEdit.name else {
-                print("Название одинаковое")
-                return
-            }
-            noteToEdit.name = title
-            coreManager.saveContext()
-            coreManager.getFolder()
-        }
-    }
-          
-        private func redactingdetailsNote() {
-            if let note = tasks?.notes?.allObjects as? [Note], let index = selectedNoteIndex {
-                guard index < note.count else { return }
-                let noteToEdit = note[index]
-                guard let details = detailsNote.text, details != noteToEdit.details else {
-                    print("Описание одинаковое")
-                    return
-                }
-                noteToEdit.details = details
-                coreManager.saveContext()
-                coreManager.getFolder()
-            }
-        }
-     
-    private func answerPersonFalse() {
-    }
+            titleNote.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),
+            titleNote.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            titleNote.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
 
+            descriptionNoteStack.topAnchor.constraint(equalTo: titleNote.bottomAnchor, constant: 12),
+            descriptionNoteStack.leadingAnchor.constraint(equalTo: titleNote.leadingAnchor),
+            descriptionNoteStack.trailingAnchor.constraint(lessThanOrEqualTo: titleNote.trailingAnchor),
+
+            descriptionCard.topAnchor.constraint(equalTo: descriptionNoteStack.bottomAnchor, constant: 40),
+            descriptionCard.leadingAnchor.constraint(equalTo: titleNote.leadingAnchor),
+            descriptionCard.trailingAnchor.constraint(equalTo: titleNote.trailingAnchor),
+            descriptionCard.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
+
+            detailsNote.topAnchor.constraint(equalTo: descriptionCard.topAnchor, constant: 16),
+            detailsNote.leadingAnchor.constraint(equalTo: descriptionCard.leadingAnchor, constant: 16),
+            detailsNote.trailingAnchor.constraint(equalTo: descriptionCard.trailingAnchor, constant: -16),
+            detailsNote.bottomAnchor.constraint(equalTo: descriptionCard.bottomAnchor, constant: -16),
+
+            
+            updateButton.leadingAnchor.constraint(equalTo: titleNote.leadingAnchor),
+            updateButton.trailingAnchor.constraint(equalTo: titleNote.trailingAnchor),
+            updateButton.heightAnchor.constraint(equalToConstant: 60),
+            updateButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -40)
+            
+            
+        ])
+    }
 }

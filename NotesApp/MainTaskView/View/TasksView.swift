@@ -435,11 +435,9 @@ extension TasksView: UITableViewDelegate, UITableViewDataSource {
     }
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let note = mainTaskPresenter.notes[indexPath.row]
-        let oneNote = OneNoteView() // привести к архитектуре MVP (создать презентер)
-        
-        oneNote.detailsNote.text = note.details
-        oneNote.titleNote.text = note.name
-        oneNote.tasks = note.tasks
+        let oneNote = Builder.createOneNoteView(note: note)
+        oneNote.hidesBottomBarWhenPushed = true
+
         
         navigationController?.pushViewController(oneNote, animated: true)
     }

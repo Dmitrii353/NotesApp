@@ -41,11 +41,22 @@ class Builder {
         return navigation
     }
     
-    static func createAddnoteView(tasks: Tasks?) -> UIViewController {
+    static func createAddnoteView(mode: NoteFormMode) -> UIViewController {
         let view = AddNoteView()
-        let presenter = AddNotePresenter(view: view, tasks: tasks)
+        let presenter = AddNotePresenter(view: view, mode: mode)
         view.presenter = presenter
         return view
     }
     
+    static func createOneNoteView(note: Note?) -> UIViewController {
+        let view = OneNoteView()
+        let presenter = OneNotePresenter(view: view, currentNotes: note)
+        view.presenter = presenter
+        
+        presenter.onEdit = { [weak view] note in
+            let editVC = Builder.createAddnoteView(mode: .edit(note: note))
+            view?.navigationController?.pushViewController(editVC, animated: true)
+        }
+        return view
+    }
 }

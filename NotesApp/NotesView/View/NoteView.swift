@@ -129,7 +129,7 @@ class NoteView: UIViewController, NoteViewProtocol {
                                              progressViewOfCompletedNotes,
                                              backgroundViewPrecentOfCompleted)
         installingNavigationBarItemsButtons()
-        setupElementscategoryTasks()
+        setupElementsCategoryTasks()
         setupConstraints()
         noteTableView.rowHeight = UITableView.automaticDimension
         noteTableView.estimatedRowHeight = 140
@@ -145,7 +145,7 @@ class NoteView: UIViewController, NoteViewProtocol {
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.rightBarButtonItems = [addNoteButton,sortNotesButton]
     }
-    func setupElementscategoryTasks() {
+    func setupElementsCategoryTasks() {
         guard let task = presenter.tasks else { return }
         categoryIconContainerView.backgroundColor = CategoryTask.color(for: task.name ?? "")
         categoryIcon.image = UIImage(systemName: CategoryTask.icon(for: task.name ?? "xmark"))
@@ -169,7 +169,7 @@ class NoteView: UIViewController, NoteViewProtocol {
     
     func reloadData() {
         noteTableView.reloadData()
-        setupElementscategoryTasks()
+        setupElementsCategoryTasks()
         
         DispatchQueue.main.async{ [weak self] in
             guard let self = self else { return }
@@ -185,7 +185,9 @@ class NoteView: UIViewController, NoteViewProtocol {
     
     @objc
     func addNote(){
-        let Addnote = Builder.createAddnoteView(tasks: presenter.tasks)
+        guard let task = presenter.tasks else { return }
+        let Addnote = Builder.createAddnoteView(mode: .create(task: task))
+        Addnote.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(Addnote, animated: true)
     }
     
@@ -346,11 +348,10 @@ extension NoteView: UITableViewDelegate,UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let note = indexPath.section == 0 ? presenter.activeNotes[indexPath.row]: presenter.completedNote[indexPath.row]
-        let oneNote = OneNoteView()
         
-        oneNote.titleNote.text = note.name
-        oneNote.detailsNote.text = note.details
-        oneNote.tasks = presenter.tasks
+        let oneNote = Builder.createOneNoteView(note: note)
+        oneNote.hidesBottomBarWhenPushed = true
+
         navigationController?.pushViewController(oneNote, animated: true)
         
     }
