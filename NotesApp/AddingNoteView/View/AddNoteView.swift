@@ -9,9 +9,15 @@ import UIKit
 
 protocol AddNoteViewProtocol: AnyObject {
     var selectedPriority: NotePriority { get }
+    func setScreenTitle(title: String)
+    func setSaveButtonTitle(buttonTitle: String)
+    func fill(title: String, details: String, priority: NotePriority, date: Date?)
+    func alertError(title: String, message: String)
+    func close()
 }
 
 class AddNoteView: UIViewController,AddNoteViewProtocol {
+    
 
     var presenter: AddNotePresenterProtocol!
     
@@ -157,7 +163,6 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
         $0.tintColor = .white
         let appConfig = UIImage.SymbolConfiguration(pointSize: 14, weight: .medium)
         $0.setImage(UIImage(systemName: "checkmark.circle.fill",withConfiguration: appConfig), for: .normal)
-        $0.setTitle(" Создать заметку", for: .normal)
         $0.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
         $0.heightAnchor.constraint(equalToConstant: 60).isActive = true
         $0.layer.cornerRadius = 15
@@ -171,30 +176,18 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
     
     private lazy var saveDataAction: UIAction = UIAction { [weak self] _ in
         guard let self = self else { return }
-        guard let name = nameNote.text, !name.isEmpty else {
-            alertError(title: "Произошла ошибка", message: "Введите название")
-            return
-        }
-        guard let details = detailNote.text, !details.isEmpty else {
-            alertError(title: "Произошла ошибка", message: "Введите описание")
-            return
-        }
+        let name = nameNote.text ?? ""
+        let detail = detailNote.text ?? ""
         let dueDate: Date? = reminderSwitch.isOn ? datePicker.date : nil
-        presenter.createNewNote(title: name, details: details, dueDate: dueDate)
-        let success = UIAlertController(title: nil, message: "Заметка успешно создана", preferredStyle: .actionSheet)
-        present(success, animated: true)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            success.dismiss(animated: true)
-        }
-        navigationController?.popViewController(animated: true)
+        presenter.saveTapped(title: name, details: detail, dueDate: dueDate)
         }
     
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .colorBackgroundView
-        title = "Новая заметка"
         navigationController?.navigationBar.prefersLargeTitles = true
         setupElements()
+        presenter.viewDidload()
     }
     
     private func setupElements() {
@@ -207,7 +200,6 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
         addNoteTitleLabel.text = "Название заметки"
         priorityIndicationLabel.text = "Укажите приоритет заметки"
         reminderLabel.text = "Напомнить о выполнении"
-        reminderTimeLabel.text = "Не выбрано"
         setupConstraints()
         let popNaviationButton = UIBarButtonItem(image: UIImage(systemName: "xmark.circle"), style: .plain, target: self, action: #selector(backToNotesView))
         navigationItem.leftBarButtonItem = popNaviationButton
@@ -218,6 +210,37 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
         navigationController?.popViewController(animated: true)
     }
    
+    func setScreenTitle(title: String) {
+        self.title = title
+    }
+    
+    func setSaveButtonTitle(buttonTitle: String) {
+        self.saveNote.setTitle(buttonTitle, for: .normal)
+    }
+    
+    func fill(title: String, details: String, priority: NotePriority, date: Date?) {
+        nameNote.text = title
+        detailNote.text = details
+        
+        if let index = NotePriority.allCases.firstIndex(of: priority) {
+            priorityControl.selectedSegmentIndex = index
+        }
+        
+        if let date {
+            reminderSwitch.isOn = true
+            datePicker.isHidden = false
+            datePicker.date = date
+            reminderTimeLabel.text = date.formatDateForCell()
+        } else {
+            reminderSwitch.isOn = false
+            datePicker.isHidden = true
+            reminderTimeLabel.text = "Не выбрано"
+        }
+    }
+    
+    func close() {
+        navigationController?.popViewController(animated: true)
+    }
     
     private func setupConstraints() {
         NSLayoutConstraint.activate([
@@ -227,11 +250,11 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             
-            contentView.topAnchor.constraint(equalTo: scrollView.topAnchor),
-            contentView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
-            contentView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
-            contentView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
-            contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
+            contentView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            contentView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            contentView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            contentView.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
 
             // Подпись к названию заметки
             addNoteTitleLabel.topAnchor.constraint(equalTo: contentView.safeAreaLayoutGuide.topAnchor, constant: 20),
@@ -298,17 +321,17 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
             datePicker.trailingAnchor.constraint(lessThanOrEqualTo: completionReminderView.trailingAnchor),
             
             // Кнопка внизу
+            saveNote.topAnchor.constraint(equalTo: datePicker.bottomAnchor, constant: 70),
             saveNote.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
             saveNote.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
-            saveNote.bottomAnchor.constraint(equalTo: contentView.safeAreaLayoutGuide.bottomAnchor, constant: -20),
             saveNote.heightAnchor.constraint(equalToConstant: 60),
+            saveNote.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20)
             
-            // Чтобы datePicker не врезался в кнопку
-            datePicker.bottomAnchor.constraint(lessThanOrEqualTo: saveNote.topAnchor, constant: -30)
-        ])
+            
+    ])
     }
     
-    private func alertError(title: String, message: String) {
+     func alertError(title: String, message: String) {
         let alert = UIAlertController(title: title, message: message , preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
         present(alert, animated: true)

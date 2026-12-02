@@ -74,6 +74,29 @@ class CoreManager {
         }
     }
     
+    func updateNote(_ note: Note, name: String, details: String, priority: NotePriority = .notSelected, dueDate: Date?) {
+        note.name = name
+        note.details = details
+        note.priority = priority.rawValue
+        note.dueDate = dueDate
+        saveContext()
+        
+        if let id = note.id {
+            NotificationService.shared.cancel(noteId: id)
+            if let dueDate, dueDate > Date() {
+                NotificationService.shared.schedule(noteId: id, title: name, body: details, date: dueDate)
+            }
+        }
+        getFolder()
+    }
+    
+    func note(withId: String) -> Note? {
+        let request: NSFetchRequest<Note> = Note.fetchRequest()
+        request.predicate = NSPredicate(format: "id == %@", withId)
+        request.fetchLimit = 1
+        return try? persistentContainer.viewContext.fetch(request).first
+    }
+    
     func deleteNote(note: Note) {
         persistentContainer.viewContext.delete(note)
         saveContext()
