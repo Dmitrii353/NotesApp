@@ -207,13 +207,10 @@ final class OneNoteView: UIViewController,OneNoteViewProtocol {
             detailsNote.trailingAnchor.constraint(equalTo: descriptionCard.trailingAnchor, constant: -16),
             detailsNote.bottomAnchor.constraint(equalTo: descriptionCard.bottomAnchor, constant: -16),
 
-            
             updateButton.leadingAnchor.constraint(equalTo: titleNote.leadingAnchor),
             updateButton.trailingAnchor.constraint(equalTo: titleNote.trailingAnchor),
             updateButton.heightAnchor.constraint(equalToConstant: 60),
             updateButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -40)
-            
-            
         ])
     }
 }

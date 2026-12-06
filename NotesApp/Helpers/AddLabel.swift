@@ -58,3 +58,29 @@ final class PaddingLabel: UILabel {
         )
     }
 }
+
+final class MakeLabel: UILabel {
+    var textLabel: String
+    var sizeText: CGFloat
+    var fontW: UIFont.Weight
+    var color: UIColor
+    
+    init(textLabel: String, sizeText: CGFloat, fontW: UIFont.Weight, color: UIColor) {
+        self.textLabel = textLabel
+        self.sizeText = sizeText
+        self.fontW = fontW
+        self.color = color
+        
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        text = textLabel
+        font = .systemFont(ofSize: sizeText, weight: fontW)
+        textColor = color
+    }
+    
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
