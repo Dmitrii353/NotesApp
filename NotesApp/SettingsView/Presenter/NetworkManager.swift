@@ -15,7 +15,8 @@ protocol URLOpenerProtocol: AnyObject {
 final class URLOpener: URLOpenerProtocol {
     func open(_ url: String) {
         guard let urlMailDeveloper = URL(string: url ) else {return}
-        UIApplication.shared.open(urlMailDeveloper)
+        guard UIApplication.shared.canOpenURL(urlMailDeveloper) else { return }
+        
     }
     
     
