@@ -128,6 +128,31 @@ class CoreManager {
         note.execution = true
         saveContext()
     }
+    
+    func deleteCompletedNotes() {
+        let request: NSFetchRequest<Note> = Note.fetchRequest()
+        request.predicate = NSPredicate(format: "execution == YES")
+        
+        let notes = (try? persistentContainer.viewContext.fetch(request)) ?? []
+        notes.forEach { persistentContainer.viewContext.delete($0)}
+        saveContext()
+        getFolder()
+    }
+    
+    func deleteAllData() {
+        let noteReq: NSFetchRequest<NSFetchRequestResult> = Note.fetchRequest()
+        let taskReq: NSFetchRequest<NSFetchRequestResult> = Tasks.fetchRequest()
+
+        let noteDelete = NSBatchDeleteRequest(fetchRequest: noteReq)
+        let taskDelete = NSBatchDeleteRequest(fetchRequest: taskReq)
+        
+        _ = try? persistentContainer.viewContext.execute(noteDelete)
+        _ = try? persistentContainer.viewContext.execute(taskDelete)
+        
+        getFolder()
+        saveContext()
+
+    }
 }
 
 
