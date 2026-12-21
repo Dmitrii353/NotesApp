@@ -21,7 +21,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = UIWindow(windowScene: scene)
         self.window?.rootViewController = TabBarView()
         self.window?.makeKeyAndVisible()
-        
+        ThemeManager.shared.apply()
     }
 
     private func setupGlobalNavigationBar() {

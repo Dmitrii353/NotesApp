@@ -268,7 +268,7 @@ final class TasksView: UIViewController, TaskViewProtocol {
     }
     
     private func showTaskCreationConfirmation(category: String) {
-        let messageText: String = "Создать задачу?"
+        let messageText: String = "Создать категорию?"
         let alert = UIAlertController(title: messageText, message: nil, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Отмена", style: .destructive))
         alert.addAction(UIAlertAction(title: "Создать", style: .default, handler: { [weak self] _ in

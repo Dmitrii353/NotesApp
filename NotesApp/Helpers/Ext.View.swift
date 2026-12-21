@@ -20,7 +20,7 @@ enum SettingsUIView {
     static func makeCard() -> UIView {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
-        view.backgroundColor = .white
+        view.backgroundColor = .colorCard
         view.layer.masksToBounds = false
         view.layer.shadowColor = UIColor.black.cgColor
         view.layer.shadowOffset = CGSize(width: 0, height: 2)
@@ -77,7 +77,7 @@ enum SettingsUIView {
         row.addTarget(self, action: action, for: .touchUpInside)
         
         let iconView = makeIcon(systemName: icon, background: iconBackground, tintColor: iconTint)
-        let titleLabel: UILabel = MakeLabel(textLabel: title, sizeText: 16, fontW: .semibold, color: .secondaryLabel)
+        let titleLabel: UILabel = MakeLabel(textLabel: title, sizeText: 16, fontW: .semibold, color: .colorLabel)
         
         let chevron = UIImageView(image: UIImage(systemName: "chevron.right"))
         chevron.translatesAutoresizingMaskIntoConstraints = false

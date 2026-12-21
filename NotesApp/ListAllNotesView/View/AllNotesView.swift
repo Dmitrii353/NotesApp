@@ -22,7 +22,7 @@ final class AllNotesView: UIViewController, AllNotesViewProtocol {
         $0.clipsToBounds = true
         $0.tintColor = .colorDescriptionLabel
         $0.barTintColor = .colorBackgroundView
-        $0.backgroundColor = .white
+        $0.backgroundColor = .colorSecondaryBlock
         $0.delegate = self
         $0.searchTextField.borderStyle = .none
         $0.layer.cornerRadius = 15

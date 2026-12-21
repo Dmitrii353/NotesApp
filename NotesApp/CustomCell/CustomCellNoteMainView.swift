@@ -15,7 +15,7 @@ class CustomCellNoteMainView: UITableViewCell, SetupNewCell {
     lazy var tableNoteView: UIView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.layer.cornerRadius = 30
-        $0.backgroundColor = .white
+        $0.backgroundColor = .colorCard
         $0.layer.masksToBounds = true
         $0.layer.borderWidth = 0.5
         $0.layer.borderColor = UIColor.systemGray2.cgColor

@@ -18,7 +18,7 @@ import UIKit
    private lazy var addView: UIView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.heightAnchor.constraint(equalToConstant: 90).isActive = true
-        $0.backgroundColor = .white
+        $0.backgroundColor = .colorCard
         $0.layer.cornerRadius = 18
         $0.layer.masksToBounds = false
         $0.layer.shadowColor = UIColor.black.cgColor
@@ -96,6 +96,7 @@ import UIKit
         priorityLabel.text = priority.title
         priorityImageView.tintColor = priority.color
         priorityLabel.textColor = priority.color
+        nameNoteLabel.textColor = .colorLabel
         if let date = note.dueDate {
             dueDateLabel.text = date.formatForNoteCell()
         } else {

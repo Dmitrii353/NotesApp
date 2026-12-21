@@ -11,6 +11,7 @@ protocol SettingsViewProtocol: AnyObject {
     func showAlert(title: String, message: String, confirmTitle: String, isDestructive: Bool, onConfirm: @escaping () -> Void)
     func updateNotifications(isOn: Bool, subTitle: String)
     func showMessage(title: String, message: String)
+    func updateTheme(_ theme: ModelThemeApp)
 }
 
 final class SettingsView: UIViewController, SettingsViewProtocol {
@@ -35,7 +36,7 @@ final class SettingsView: UIViewController, SettingsViewProtocol {
     private lazy var notificationCard = SettingsUIView.makeCard()
     private lazy var notificationIcon = SettingsUIView.makeIcon(systemName: "bell.fill", background: UIColor.systemIndigo.withAlphaComponent(0.15), tintColor: .systemIndigo)
     private lazy var notificationSectionLabel: UILabel = MakeLabel(textLabel: "Уведомления", sizeText: 13, fontW: .semibold, color: .secondaryLabel)
-    private lazy var notificationTitle: UILabel = MakeLabel(textLabel: "Уведомления", sizeText: 16, fontW: .semibold, color: .black)
+    private lazy var notificationTitle: UILabel = MakeLabel(textLabel: "Уведомления", sizeText: 16, fontW: .semibold, color: .colorLabel)
     private lazy var notificationSubTitle: UILabel = MakeLabel(textLabel: "-", sizeText: 13, fontW: .medium, color: .secondaryLabel)
     private lazy var notificationSwitch: UISwitch = {
         $0.translatesAutoresizingMaskIntoConstraints = false
@@ -61,6 +62,35 @@ final class SettingsView: UIViewController, SettingsViewProtocol {
         return $0
     }(UIStackView())
     
+    
+    //ThemeApp
+    
+    private lazy var themeCard = SettingsUIView.makeCard()
+    private lazy var themeLabel: UILabel = MakeLabel(textLabel: "Тема приложения", sizeText: 13, fontW: .semibold, color: .secondaryLabel)
+    private lazy var themeControl: UISegmentedControl = {
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.selectedSegmentIndex = ThemeManager.shared.current.rawValue
+        $0.selectedSegmentTintColor = .colorButton
+        $0.layer.masksToBounds = false
+        $0.tintColor = .systemGroupedBackground
+        $0.layer.shadowColor = UIColor.black.cgColor
+        $0.layer.shadowOffset = CGSize(width: 0, height: 1)
+        $0.layer.shadowOpacity = 0.12
+        $0.layer.shadowRadius = 4
+        $0.addTarget(self, action: #selector(themeChanged), for: .valueChanged)
+        return $0
+    }(UISegmentedControl(items: ModelThemeApp.allCases.map(\.title)))
+    
+    @objc private func themeChanged() {
+        let index = themeControl.selectedSegmentIndex
+        print("theme index: \(index)")
+        guard let theme = ModelThemeApp(rawValue: index) else { return }
+        presenter.themeSelected(theme: theme)
+    }
+    
+    func updateTheme(_ theme: ModelThemeApp) {
+        themeControl.selectedSegmentIndex = theme.rawValue
+    }
     //Data card
     private lazy var dataCard = SettingsUIView.makeCard()
     private lazy var dataSectionLabel: UILabel = MakeLabel(textLabel: "Данные", sizeText: 13, fontW: .semibold, color: .secondaryLabel)
@@ -124,8 +154,10 @@ final class SettingsView: UIViewController, SettingsViewProtocol {
         dataCard.addSubview(dataStack)
         SettingsUIView.pin(child: dataStack, parent: dataCard)
         aboutCard.addSubview(aboutStack)
+        themeCard.addSubview(themeControl)
+        SettingsUIView.pin(child: themeControl, parent: themeCard)
         SettingsUIView.pin(child: aboutStack, parent: aboutCard)
-        contentStack.addArrangesViews(notificationSectionLabel,notificationCard,dataSectionLabel,dataCard,aboutSectionLabel,aboutCard)
+        contentStack.addArrangesViews(notificationSectionLabel,notificationCard,dataSectionLabel,dataCard,aboutSectionLabel,aboutCard,themeLabel,themeCard)
     }
     
     func showContactsOptions() {

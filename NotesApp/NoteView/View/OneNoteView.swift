@@ -31,7 +31,7 @@ final class OneNoteView: UIViewController,OneNoteViewProtocol {
     private lazy var titleNote: UILabel = {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.numberOfLines = 0
-        $0.textColor = .black
+        $0.textColor = .colorLabel
         $0.adjustsFontForContentSizeCategory = true
         $0.font = .preferredFont(forTextStyle: .title2)
         return $0
@@ -78,7 +78,7 @@ final class OneNoteView: UIViewController,OneNoteViewProtocol {
     
     private lazy var descriptionCard: UIView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.backgroundColor = .white
+        $0.backgroundColor = .colorSecondaryBlock
         $0.layer.masksToBounds = false
         $0.layer.cornerRadius = 20
         $0.layer.shadowColor = UIColor.black.cgColor

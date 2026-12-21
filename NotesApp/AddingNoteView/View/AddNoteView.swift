@@ -45,7 +45,7 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
         $0.leftViewMode = .always
         $0.rightView = indent
         $0.rightViewMode = .always
-        $0.backgroundColor = .white
+        $0.backgroundColor = .colorSecondaryBlock
         $0.layer.cornerRadius = 15
         $0.layer.masksToBounds = false
         $0.layer.shadowColor = UIColor.black.cgColor
@@ -62,7 +62,7 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
         $0.textContainerInset = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         $0.tintColor = .lightGray
         $0.layer.masksToBounds = false
-        $0.backgroundColor = .white
+        $0.backgroundColor = .colorSecondaryBlock
         $0.layer.cornerRadius = 15
         $0.font = .systemFont(ofSize: 16, weight: .medium)
         $0.layer.shadowColor = UIColor.black.cgColor
@@ -80,6 +80,7 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
         $0.layer.shadowOffset = CGSize(width: 0, height: 1)
         $0.layer.shadowOpacity = 0.12
         $0.layer.shadowRadius = 4
+        $0.selectedSegmentTintColor = .colorButton
         $0.selectedSegmentIndex = 0
         return $0
     }(UISegmentedControl(items: NotePriority.allCases.map(\.title)))
@@ -91,7 +92,7 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
     // Вью с напоминанием о выполнением
     private lazy var completionReminderView: UIView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.backgroundColor = .white
+        $0.backgroundColor = .colorCard
         $0.layer.cornerRadius = 15
         $0.heightAnchor.constraint(equalToConstant: 65).isActive = true
         $0.layer.masksToBounds = false
@@ -102,8 +103,8 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
         return $0
     }(UIView())
     
-    private lazy var reminderLabel: UILabel = AddLabel(fontText: 16, fontW: .semibold ,colorText: .black, textAlignmentLabel: .left)
-    private lazy var reminderTimeLabel: UILabel = AddLabel(fontText: 12, fontW: .medium)
+    private lazy var reminderLabel: UILabel = AddLabel(fontText: 16, fontW: .semibold ,colorText: .colorMainText, textAlignmentLabel: .left)
+    private lazy var reminderTimeLabel: UILabel = AddLabel(fontText: 12, fontW: .medium,colorText: .colorMainText)
     private lazy var iconContainerReminderImage: UIView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.heightAnchor.constraint(equalToConstant: 36).isActive = true
@@ -119,7 +120,7 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.heightAnchor.constraint(equalToConstant: 20).isActive = true
         $0.widthAnchor.constraint(equalToConstant: 20).isActive = true
-        $0.tintColor = .colorCheckCircleNote
+        $0.tintColor = .colorHouseIcon
         $0.image = UIImage(systemName: "bell")
         $0.contentMode = .scaleAspectFit
         $0.clipsToBounds = true
