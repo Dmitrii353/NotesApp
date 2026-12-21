@@ -47,13 +47,13 @@ class NoteView: UIViewController, NoteViewProtocol {
         $0.clipsToBounds = true
         return $0
     }(UIImageView())
-    lazy var categoryTitleLabel: UILabel = AddLabel(fontText: 30, fontW: .bold, colorText: .black, textAlignmentLabel: .left)
+    lazy var categoryTitleLabel: UILabel = AddLabel(fontText: 30, fontW: .bold, colorText: .colorMainText, textAlignmentLabel: .left)
     lazy var categorySubtitleLabel: UILabel = AddLabel(fontText: 14, fontW: .regular, colorText: .colorDescriptionLabel)
     
     //MARK: - Карточка прогресса
     lazy var progressCardCategoryView: UIView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.backgroundColor = .white
+        $0.backgroundColor = .colorCard
         $0.heightAnchor.constraint(equalToConstant: 98).isActive = true
         $0.layer.cornerRadius = 30
         $0.layer.masksToBounds = false
@@ -65,10 +65,10 @@ class NoteView: UIViewController, NoteViewProtocol {
     }(UIView())
     
     lazy var descriptionTextLabel: UILabel = AddLabel(fontText: 12, fontW: .medium, colorText: .colorDescriptionLabel, textAlignmentLabel: .left)
-    lazy var countOfCompletedNotes: UILabel = AddLabel(fontText: 20, fontW: .bold, colorText: .black, textAlignmentLabel: .left)
+    lazy var countOfCompletedNotes: UILabel = AddLabel(fontText: 20, fontW: .bold, colorText: .colorLabel, textAlignmentLabel: .left)
     lazy var progressViewOfCompletedNotes: UIProgressView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.trackTintColor = .systemGray5
+        $0.trackTintColor = .colorCheckBox
         $0.progressViewStyle = .default
         $0.heightAnchor.constraint(equalToConstant: 8).isActive = true
         $0.layer.cornerRadius = 4
@@ -296,7 +296,7 @@ extension NoteView: UITableViewDelegate,UITableViewDataSource {
         let headerView = UIView()
         headerView.backgroundColor = .colorBackgroundView
         
-        lazy var titleLabel: UILabel = AddLabel(fontText: 18, fontW: .bold)
+        lazy var titleLabel: UILabel = AddLabel(fontText: 18, fontW: .bold, colorText: .colorLabel)
         lazy var countLabel: UILabel = AddLabel(fontText: 12, fontW: .medium, colorText: .colorDescriptionLabel)
         if section == 0 {
             titleLabel.text = "Текущие заметки"

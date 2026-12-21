@@ -16,7 +16,7 @@ class CustomCellNote: UITableViewCell, SetupNewCell {
     
     lazy var addView: UIView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.backgroundColor = .white
+        $0.backgroundColor = .colorCard
         $0.layer.cornerRadius = 24
         $0.layer.masksToBounds = false
         $0.layer.shadowColor = UIColor.black.cgColor
@@ -153,6 +153,7 @@ class CustomCellNote: UITableViewCell, SetupNewCell {
         priorityIconImage.tintColor = priority.color
         priorityNoteLabel.text = priority.title
         priorityNoteLabel.textColor = priority.color
+        nameNote.textColor = .colorLabel
         if note.execution {
             let attributed = NSAttributedString(string: note.name ?? "", attributes: [
                 .strikethroughStyle: NSUnderlineStyle.single.rawValue,

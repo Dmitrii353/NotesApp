@@ -28,7 +28,7 @@ protocol CategoryPickerViewControllerProtocol: AnyObject {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.text = "Выберите категорию"
         $0.font = .systemFont(ofSize: 20, weight: .semibold)
-        $0.textColor = .black
+        $0.textColor = .colorLabel
         $0.textAlignment = .center
         $0.heightAnchor.constraint(equalToConstant: 50).isActive = true
        

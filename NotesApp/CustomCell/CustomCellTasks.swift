@@ -16,7 +16,7 @@ class CustomCellTasks: UICollectionViewCell, SetupNewCell {
     lazy var addView: UIView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.layer.cornerRadius = 50
-        $0.backgroundColor = .white
+        $0.backgroundColor = .colorCard
         $0.layer.masksToBounds = false
         $0.layer.shadowColor = UIColor.black.cgColor
         $0.layer.shadowOffset = CGSize(width: 0, height: 1)
@@ -26,7 +26,7 @@ class CustomCellTasks: UICollectionViewCell, SetupNewCell {
     }(UIView())
     
     lazy var countNote: UILabel = AddLabel(fontText: 12, fontW: .regular, colorText: .colorDescriptionLabel)
-    lazy var nameTask: UILabel = AddLabel(fontText: 18, fontW: .bold, colorText: .black, textAlignmentLabel: .left)
+    lazy var nameTask: UILabel = AddLabel(fontText: 18, fontW: .bold, colorText: .colorMainText, textAlignmentLabel: .left)
     lazy var datetask: UILabel = AddLabel(fontText: 12, fontW: .regular, colorText: .colorDescriptionLabel)
     lazy var deleteTask: UIButton = {
         $0.translatesAutoresizingMaskIntoConstraints = false
@@ -82,7 +82,7 @@ class CustomCellTasks: UICollectionViewCell, SetupNewCell {
         $0.heightAnchor.constraint(equalToConstant: 6).isActive = true
         $0.progressViewStyle = .default
         $0.layer.cornerRadius = 2
-        $0.trackTintColor = .systemGray5
+        $0.trackTintColor = .colorCheckBox
         return $0
     }(UIProgressView())
     

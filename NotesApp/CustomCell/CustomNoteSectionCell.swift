@@ -21,6 +21,7 @@ final class CustomNoteSectionCell: UICollectionViewCell, SetupNewCell {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.font = .systemFont(ofSize: 14, weight: .medium)
         $0.numberOfLines = 1
+        $0.textColor = .colorLabel
         $0.textAlignment = .center
         return $0
     }(UILabel())
@@ -33,8 +34,8 @@ final class CustomNoteSectionCell: UICollectionViewCell, SetupNewCell {
     
     func configure(title: String, isSelected: Bool) {
         titleLabel.text = title
-        titleLabel.textColor = isSelected ? UIColor.white : UIColor.black
-        addView.backgroundColor = isSelected ? .colorButton : .white
+        titleLabel.textColor = isSelected ? UIColor.white : .colorLabel
+        addView.backgroundColor = isSelected ? .colorButton : .colorCard
     }
     
      func setupElements() {

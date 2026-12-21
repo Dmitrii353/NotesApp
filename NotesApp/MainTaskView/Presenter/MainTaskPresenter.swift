@@ -32,7 +32,7 @@ class MainTaskPresenter: MainTaskPresenterProtocol {
         coreManager.createTask(name: category)
         coreManager.saveContext()
         updateCollectionCoreManager()
-        view?.createNewTask("Задача \(category) создана")
+        view?.createNewTask("Категория \(category) создана")
     }
     
     func deleteTask(with id: String, category: String) {

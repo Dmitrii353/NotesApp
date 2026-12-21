@@ -15,6 +15,7 @@ protocol SettingsPresenterProtocol: AnyObject {
     func notificationsToggled(isOn: Bool)
     func clearCompletedTapped()
     func updateNotification()
+    func themeSelected(theme: ModelThemeApp)
 }
 
 final class SettingsPresenter: SettingsPresenterProtocol {
@@ -33,6 +34,12 @@ final class SettingsPresenter: SettingsPresenterProtocol {
     
     func updateNotification() {
         refreshNotificationStatus()
+        view?.updateTheme(ThemeManager.shared.current)
+    }
+    
+    func themeSelected(theme: ModelThemeApp) {
+        ThemeManager.shared.current = theme
+        view?.updateTheme(theme)
     }
     
     func notificationsToggled(isOn: Bool) {
