@@ -9,14 +9,15 @@ import Foundation
 import UIKit
 
 protocol URLOpenerProtocol: AnyObject {
-    func open(_ url: String)
+    func open(_ url: String) -> Bool
 }
 
 final class URLOpener: URLOpenerProtocol {
-    func open(_ url: String) {
-        guard let urlMailDeveloper = URL(string: url ) else {return}
-        guard UIApplication.shared.canOpenURL(urlMailDeveloper) else { return }
-        
+    func open(_ url: String) -> Bool {
+        guard let urlMailDeveloper = URL(string: url ) else {return false}
+        guard UIApplication.shared.canOpenURL(urlMailDeveloper) else { return false}
+        UIApplication.shared.open(urlMailDeveloper)
+        return true
     }
     
     

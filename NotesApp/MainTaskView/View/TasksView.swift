@@ -410,7 +410,7 @@ extension TasksView: UICollectionViewDelegateFlowLayout {
         
         // Ширина = (ширина экрана - левый отступ - правый отступ - расстояние между карточками) / 2
         let width = (collectionView.bounds.width - leftRightInset * 2 - spacing) / columns
-        let height: CGFloat = 166
+        let height: CGFloat = 175
         
         return CGSize(width: width, height: height)
     }

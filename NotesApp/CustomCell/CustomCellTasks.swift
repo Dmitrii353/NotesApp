@@ -64,25 +64,12 @@ class CustomCellTasks: UICollectionViewCell, SetupNewCell {
         return $0
     }(UIImageView())
     
-    lazy var categoryImageAndSettingsButton: UIStackView = {
-        $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.heightAnchor.constraint(equalToConstant: 40).isActive = true
-        $0.axis = .horizontal
-        $0.alignment = .center
-        $0.setContentHuggingPriority(.required, for: .horizontal)
-        $0.setContentCompressionResistancePriority(.required, for: .horizontal)
-        $0.distribution = .fill
-        $0.spacing = 80
-        $0.addArrangesViews(iconContainerCategoryImage, deleteTask)
-        return $0
-    }(UIStackView())
-    
     lazy var progressTaskView: UIProgressView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.heightAnchor.constraint(equalToConstant: 6).isActive = true
         $0.progressViewStyle = .default
         $0.layer.cornerRadius = 2
-        $0.trackTintColor = .colorCheckBox
+        $0.trackTintColor = .colorProgressGray
         return $0
     }(UIProgressView())
     
@@ -95,8 +82,13 @@ class CustomCellTasks: UICollectionViewCell, SetupNewCell {
     
     func setupElements() {
         contentView.addSubview(addView)
-        addView.addSubViews(nameTask,countNote,calendarSystemImage,datetask,categoryImageAndSettingsButton,progressTaskView)
-
+        addView.addSubViews(nameTask,
+                            countNote,
+                            calendarSystemImage,
+                            datetask,
+                            iconContainerCategoryImage,
+                            deleteTask,
+                            progressTaskView)
     }
     
     @objc
@@ -151,7 +143,7 @@ class CustomCellTasks: UICollectionViewCell, SetupNewCell {
             addView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             addView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             
-            nameTask.topAnchor.constraint(equalTo: categoryImageAndSettingsButton.bottomAnchor, constant: 20),
+            nameTask.topAnchor.constraint(equalTo: iconContainerCategoryImage.bottomAnchor, constant: 20),
             nameTask.heightAnchor.constraint(equalToConstant: 20),
             nameTask.leadingAnchor.constraint(equalTo: addView.leadingAnchor, constant: 16),
             nameTask.trailingAnchor.constraint(equalTo: addView.trailingAnchor, constant: -16),
@@ -159,8 +151,13 @@ class CustomCellTasks: UICollectionViewCell, SetupNewCell {
             categoryTaskImage.centerYAnchor.constraint(equalTo: iconContainerCategoryImage.centerYAnchor),
             categoryTaskImage.centerXAnchor.constraint(equalTo: iconContainerCategoryImage.centerXAnchor),
             
-            categoryImageAndSettingsButton.topAnchor.constraint(equalTo: addView.topAnchor, constant: 20),
-            categoryImageAndSettingsButton.leadingAnchor.constraint(equalTo: addView.leadingAnchor, constant: 16),
+            iconContainerCategoryImage.topAnchor.constraint(equalTo: addView.topAnchor, constant: 20),
+            iconContainerCategoryImage.leadingAnchor.constraint(equalTo: addView.leadingAnchor, constant: 16),
+            
+            deleteTask.centerYAnchor.constraint(equalTo: iconContainerCategoryImage.centerYAnchor),
+            deleteTask.trailingAnchor.constraint(equalTo: addView.trailingAnchor, constant: -16),
+            deleteTask.widthAnchor.constraint(equalToConstant: 24),
+            deleteTask.heightAnchor.constraint(equalToConstant: 24),
 
             calendarSystemImage.leadingAnchor.constraint(equalTo: addView.leadingAnchor, constant: 16),
             calendarSystemImage.bottomAnchor.constraint(equalTo: datetask.bottomAnchor),
