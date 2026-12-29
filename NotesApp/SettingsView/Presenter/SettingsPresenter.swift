@@ -21,15 +21,16 @@ protocol SettingsPresenterProtocol: AnyObject {
 final class SettingsPresenter: SettingsPresenterProtocol {
     
     weak var view: SettingsViewProtocol?
-    var URLOpener: URLOpenerProtocol!
+    var urlOpener: URLOpenerProtocol
     private let coreManager = CoreManager.shared
     private let telegramURL: String = "https://t.me/lyuftd"
     private let emailURL = "mailto:lyuftdimitrii@gmail.com?subject=NotesApp"
     private let defaults = UserDefaults.standard
     private let notificationsKey: String = "settings.notificationsEnabled"
     
-    init(view: SettingsViewProtocol?) {
+    init(view: SettingsViewProtocol?, urlOpener: URLOpenerProtocol = URLOpener()) {
         self.view = view
+        self.urlOpener = urlOpener
     }
     
     func updateNotification() {
@@ -101,9 +102,14 @@ final class SettingsPresenter: SettingsPresenterProtocol {
     }
     
     func didChooseEmail() {
-        URLOpener.open(emailURL)
+        if !urlOpener.open(emailURL) {
+            view?.showMessage(title: "Почта", message: "Иногда почта бывает недоступна к открытию, напишите \nНапишите: lyuftdimitrii@gmail.com")
+        }
     }
+    
     func didChooseTelegram() {
-        URLOpener.open(telegramURL)
+        if !urlOpener.open(telegramURL) {
+            view?.showMessage(title: "Telegram", message: "Не удалось открыть ссылку \nНапишие @lyuftd")
+        }
     }
 }

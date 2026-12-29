@@ -68,7 +68,7 @@ class NoteView: UIViewController, NoteViewProtocol {
     lazy var countOfCompletedNotes: UILabel = AddLabel(fontText: 20, fontW: .bold, colorText: .colorLabel, textAlignmentLabel: .left)
     lazy var progressViewOfCompletedNotes: UIProgressView = {
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.trackTintColor = .colorCheckBox
+        $0.trackTintColor = .colorProgressGray
         $0.progressViewStyle = .default
         $0.heightAnchor.constraint(equalToConstant: 8).isActive = true
         $0.layer.cornerRadius = 4

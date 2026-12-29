@@ -39,7 +39,7 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
    private lazy var nameNote: UITextField = {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.placeholder = "Например: Проверить макеты"
-        $0.tintColor = .black
+       $0.tintColor = .lightGray
         let indent: UIView = UIView(frame: CGRect(x: 0, y: 0, width: 20, height: 0))
         $0.leftView = indent
         $0.leftViewMode = .always
@@ -62,6 +62,8 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
         $0.textContainerInset = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         $0.tintColor = .lightGray
         $0.layer.masksToBounds = false
+        $0.isScrollEnabled = true
+        $0.alwaysBounceVertical = true
         $0.backgroundColor = .colorSecondaryBlock
         $0.layer.cornerRadius = 15
         $0.font = .systemFont(ofSize: 16, weight: .medium)
@@ -183,6 +185,10 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
         presenter.saveTapped(title: name, details: detail, dueDate: dueDate)
         }
     
+    @objc private func hideKeyboard() {
+        view.endEditing(true)
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .colorBackgroundView
@@ -194,13 +200,17 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
     private func setupElements() {
 
         view.addSubview(scrollView)
+        view.addSubview(saveNote)
         scrollView.addSubview(contentView)
-        contentView.addSubViews(nameNote,descriptionLabel,detailNote,saveNote,priorityControl,reminderSwitch,datePicker,addNoteTitleLabel,priorityIndicationLabel,completionReminderView)
+        contentView.addSubViews(nameNote,descriptionLabel,detailNote,priorityControl,reminderSwitch,datePicker,addNoteTitleLabel,priorityIndicationLabel,completionReminderView)
         completionReminderView.addSubViews(reminderSwitch,reminderLabel,reminderTimeLabel,iconContainerReminderImage)
         descriptionLabel.text = "Описание"
         addNoteTitleLabel.text = "Название заметки"
         priorityIndicationLabel.text = "Укажите приоритет заметки"
         reminderLabel.text = "Напомнить о выполнении"
+        let tap = UITapGestureRecognizer(target: self, action: #selector(hideKeyboard))
+        tap.cancelsTouchesInView = false
+        view.addGestureRecognizer(tap)
         setupConstraints()
         let popNaviationButton = UIBarButtonItem(image: UIImage(systemName: "xmark.circle"), style: .plain, target: self, action: #selector(backToNotesView))
         navigationItem.leftBarButtonItem = popNaviationButton
@@ -249,7 +259,7 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: saveNote.topAnchor, constant: -16),
             
             contentView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
             contentView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
@@ -320,13 +330,12 @@ class AddNoteView: UIViewController,AddNoteViewProtocol {
             datePicker.topAnchor.constraint(equalTo: completionReminderView.bottomAnchor, constant: 12),
             datePicker.leadingAnchor.constraint(equalTo: completionReminderView.leadingAnchor),
             datePicker.trailingAnchor.constraint(lessThanOrEqualTo: completionReminderView.trailingAnchor),
+            datePicker.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
             
             // Кнопка внизу
-            saveNote.topAnchor.constraint(equalTo: datePicker.bottomAnchor, constant: 70),
-            saveNote.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
-            saveNote.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
-            saveNote.heightAnchor.constraint(equalToConstant: 60),
-            saveNote.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20)
+            saveNote.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            saveNote.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            saveNote.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16)
             
             
     ])

@@ -89,6 +89,9 @@ final class AllNotesView: UIViewController, AllNotesViewProtocol {
         navigationController?.navigationBar.prefersLargeTitles = true
         installNavigationBarItemSortedButton()
         setupConstraints()
+        let tap = UITapGestureRecognizer(target: self, action: #selector(hideKeyboard))
+        tap.cancelsTouchesInView = false
+        view.addGestureRecognizer(tap)
     }
 
    
@@ -97,6 +100,10 @@ final class AllNotesView: UIViewController, AllNotesViewProtocol {
         let imageConfig = UIImage.SymbolConfiguration(pointSize: 12, weight: .medium)
         let sortedButton = UIBarButtonItem(image: UIImage(systemName: "arrow.up.arrow.down", withConfiguration: imageConfig), style: .plain, target: self, action: #selector(sortedAllNotes))
         navigationItem.rightBarButtonItem = sortedButton
+    }
+    
+    @objc private func hideKeyboard() {
+        view.endEditing(true)
     }
     
     @objc func sortedAllNotes() {
